@@ -1,0 +1,47 @@
+TG_XOR_P
+.include TSMC_180nm.txt
+.param LAMBDA=0.09u
+.param width_N=0.9u
+.param width_P={1.8*width_N}
+
+vdd vdd 0 1.8
+
+.subckt INV a out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends INV
+
+.subckt TGATE in out en en_b vdd gnd mult=1
+mp1 out en_b in vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out en   in gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends TGATE
+
+.subckt TG_XOR_P a b out out_n vdd gnd mult=0.6
+xinv_b b bn vdd gnd INV mult={0.8*mult}
+xtg    a out bn b vdd gnd TGATE mult={mult}
+mp_inv out a b  vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn_inv out a bn gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+xinv_n out out_n vdd gnd INV mult={mult}
+.ends TG_XOR_P
+
+x1 a b out out_n vdd 0 TG_XOR_P
+
+va a 0 PULSE(0 1.8 0.5n 50p 50p 0.95n 2n)
+vb b 0 PULSE(0 1.8 2n 50p 50p 1.95n 4n)
+
+.control
+tran 2p 5n
+meas tran tplh TRIG v(b) VAL=0.9 RISE=1 TD=1.8n TARG v(out) VAL=0.9 RISE=1 TD=1.8n
+meas tran tphl TRIG v(b) VAL=0.9 FALL=1 TD=3.8n TARG v(out) VAL=0.9 FALL=1 TD=3.8n
+let tpd = (tplh + tphl) / 2
+print tplh tphl tpd
+set curplottitle="AdityaVikramSingh2026122003"
+plot v(a) v(b)+2 v(out)+4 v(out_n)+6
+.endc
+.end

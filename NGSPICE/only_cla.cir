@@ -1,0 +1,191 @@
+CLA4_EXHAUSTIVE_512
+.include TSMC_180nm.txt
+.param LAMBDA=0.09u
+.param width_N=0.9u
+.param width_P={2*width_N}
+
+vdd vdd 0 1.8
+
+.subckt LOAD_INV a out vdd gnd
+mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
++ AS={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+mn1 out a gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
++ AS={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+.ends LOAD_INV
+
+.subckt INV a out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends INV
+
+.subckt TGATE in out en en_b vdd gnd mult=1
+mp1 out en_b in vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out en   in gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends TGATE
+
+.subckt NAND2 a b out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mp2 out b vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a n1 gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  b gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+.ends NAND2
+
+.subckt NOR2 a b out vdd gnd mult=1
+mp1 p1  a vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp2 out b p1  vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+mn2 out b gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends NOR2
+
+.subckt OAI21 a b c out vdd gnd mult=1
+mp1 p1  a vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp2 out b p1  vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp3 out c vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn3 out c n1  gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn1 n1  a gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  b gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+.ends OAI21
+
+.subckt AOI21 a b c out vdd gnd mult=1
+mp1 p1  a vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp2 p1  b vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp3 out c p1  vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mn1 out b n1  gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  a gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn3 out c gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends AOI21
+
+.subckt TG_XOR_P a b out out_n vdd gnd mult=0.6
+xinv_b b bn vdd gnd INV mult={0.8*mult}
+xtg    a out bn b vdd gnd TGATE mult={mult}
+mp_inv out a b  vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn_inv out a bn gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+xinv_n out out_n vdd gnd INV mult={mult}
+.ends TG_XOR_P
+
+.subckt FAST_SUM_XOR p pn c out vdd gnd mult=0.70
+xtg c out pn p vdd gnd TGATE mult={1.1*mult}
+mp_en p1  pn vdd vdd CMOSP W={mult*1.45*width_P} L={2*LAMBDA}
++ AS={5*mult*1.45*width_P*LAMBDA} PS={10*LAMBDA+2.9*mult*width_P} AD={5*mult*1.45*width_P*LAMBDA} PD={10*LAMBDA+2.9*mult*width_P}
+mp_d  out c  p1  vdd CMOSP W={mult*1.45*width_P} L={2*LAMBDA}
++ AS={5*mult*1.45*width_P*LAMBDA} PS={10*LAMBDA+2.9*mult*width_P} AD={5*mult*1.45*width_P*LAMBDA} PD={10*LAMBDA+2.9*mult*width_P}
+mn_d  out c  n1  gnd CMOSN W={mult*1.45*width_N} L={2*LAMBDA}
++ AS={5*mult*1.45*width_N*LAMBDA} PS={10*LAMBDA+2.9*mult*width_N} AD={5*mult*1.45*width_N*LAMBDA} PD={10*LAMBDA+2.9*mult*width_N}
+mn_en n1  p  gnd gnd CMOSN W={mult*1.45*width_N} L={2*LAMBDA}
++ AS={5*mult*1.45*width_N*LAMBDA} PS={10*LAMBDA+2.9*mult*width_N} AD={5*mult*1.45*width_N*LAMBDA} PD={10*LAMBDA+2.9*mult*width_N}
+.ends FAST_SUM_XOR
+
+.subckt CLA4_CORE an0 an1 an2 an3 bn0 bn1 bn2 bn3 c0n s0_nd s1_nd s2_nd s3_nd cout_nd vdd gnd
+xt0 an0 bn0 t0 vdd gnd NAND2
+xt1 an1 bn1 t1 vdd gnd NAND2
+xt2 an2 bn2 t2 vdd gnd NAND2
+xt3 an3 bn3 t3 vdd gnd NAND2
+
+xg0 an0 bn0 g0 vdd gnd NOR2
+xg1 an1 bn1 g1 vdd gnd NOR2
+xg2 an2 bn2 g2 vdd gnd NOR2
+xg3 an3 bn3 g3 vdd gnd NOR2
+
+xP0 an0 bn0 P0 Pn0 vdd gnd TG_XOR_P
+xP1 an1 bn1 P1 Pn1 vdd gnd TG_XOR_P
+xP2 an2 bn2 P2 Pn2 vdd gnd TG_XOR_P
+xP3 an3 bn3 P3 Pn3 vdd gnd TG_XOR_P
+
+xc0 c0n c0 vdd gnd INV
+
+xC1n  t0  c0 g0 C1n  vdd gnd AOI21
+xG10n t1  g0 g1 G10n vdd gnd AOI21
+xT10n t1  t0    T10n vdd gnd NAND2
+xG21n t2  g1 g2 G21n vdd gnd AOI21
+xT21n t2  t1    T21n vdd gnd NAND2
+xG32n t3  g2 g3 G32n vdd gnd AOI21
+xT32n t3  t2    T32n vdd gnd NAND2
+
+xC2  T10n c0n  G10n C2  vdd gnd OAI21
+xC3  T21n C1n  G21n C3  vdd gnd OAI21
+xG30 T32n G10n G32n G30 vdd gnd OAI21
+xT30 T32n T10n      T30 vdd gnd NOR2
+
+xCout_n c0  T30 G30 cout_nd vdd gnd AOI21
+
+xS0 P0  Pn0 c0n s0_nd vdd gnd FAST_SUM_XOR
+xS1 P1  Pn1 C1n s1_nd vdd gnd FAST_SUM_XOR
+xS2 Pn2 P2  C2  s2_nd vdd gnd FAST_SUM_XOR
+xS3 Pn3 P3  C3  s3_nd vdd gnd FAST_SUM_XOR
+.ends CLA4_CORE
+
+xCLA an0 an1 an2 an3 bn0 bn1 bn2 bn3 c0n s0_nd s1_nd s2_nd s3_nd cout_nd vdd 0 CLA4_CORE
+
+xLoad_S0   s0_nd   s0_load   vdd 0 LOAD_INV
+xLoad_S1   s1_nd   s1_load   vdd 0 LOAD_INV
+xLoad_S2   s2_nd   s2_load   vdd 0 LOAD_INV
+xLoad_S3   s3_nd   s3_load   vdd 0 LOAD_INV
+xLoad_Cout cout_nd cout_load vdd 0 LOAD_INV
+
+vc0n c0n 0 PULSE(1.8 0 2n   50p 50p 1.95n   4n)
+vbn0 bn0 0 PULSE(1.8 0 4n   50p 50p 3.95n   8n)
+vbn1 bn1 0 PULSE(1.8 0 8n   50p 50p 7.95n   16n)
+vbn2 bn2 0 PULSE(1.8 0 16n  50p 50p 15.95n  32n)
+vbn3 bn3 0 PULSE(1.8 0 32n  50p 50p 31.95n  64n)
+van0 an0 0 PULSE(1.8 0 64n  50p 50p 63.95n  128n)
+van1 an1 0 PULSE(1.8 0 128n 50p 50p 127.95n 256n)
+van2 an2 0 PULSE(1.8 0 256n 50p 50p 255.95n 512n)
+van3 an3 0 PULSE(1.8 0 512n 50p 50p 511.95n 1024n)
+
+vstrobe strobe 0 PULSE(0 1 1.4n 10p 10p 0.2n 2n)
+
+Bexp exp_sum 0 V = (v(c0n)<0.9?1:0) + (v(bn0)<0.9?1:0) + (v(bn1)<0.9?2:0) + (v(bn2)<0.9?4:0) + (v(bn3)<0.9?8:0) + (v(an0)<0.9?1:0) + (v(an1)<0.9?2:0) + (v(an2)<0.9?4:0) + (v(an3)<0.9?8:0)
+Bact act_sum 0 V = (v(s0_nd)<0.9?1:0) + (v(s1_nd)<0.9?2:0) + (v(s2_nd)<0.9?4:0) + (v(s3_nd)<0.9?8:0) + (v(cout_nd)<0.9?16:0)
+Berr err_flag 0 V = v(strobe) * abs(v(act_sum) - v(exp_sum))
+Bmeta meta_flag 0 V = v(strobe) * ((abs(v(s0_nd)-0.9)<0.55?1:0) + (abs(v(s1_nd)-0.9)<0.55?1:0) + (abs(v(s2_nd)-0.9)<0.55?1:0) + (abs(v(s3_nd)-0.9)<0.55?1:0) + (abs(v(cout_nd)-0.9)<0.55?1:0))
+
+.control
+tran 20p 1024n
+
+meas tran max_err  MAX v(err_flag)
+meas tran max_meta MAX v(meta_flag)
+
+meas tran tphl_s3   TRIG v(c0n) VAL=0.9 FALL=1 TD=449.5n TARG v(s3_nd)   VAL=0.9 FALL=1 TD=449.5n
+meas tran tplh_s3   TRIG v(c0n) VAL=0.9 FALL=1 TD=961.5n TARG v(s3_nd)   VAL=0.9 RISE=1 TD=961.5n
+meas tran tphl_cout TRIG v(c0n) VAL=0.9 FALL=1 TD=961.5n TARG v(cout_nd) VAL=0.9 FALL=1 TD=961.5n
+let tpd_s3 = (tplh_s3 + tphl_s3) / 2
+
+echo "============================================================"
+if (max_err < 0.5) & (max_meta < 0.5)
+  echo ">>> ALL 512/512 CASES PASSED! (max_err=$&max_err, max_meta=$&max_meta)"
+else
+  echo ">>> FAIL! (max_err=$&max_err, max_meta=$&max_meta)"
+end
+echo "============================================================"
+print tplh_s3 tphl_s3 tpd_s3 tphl_cout
+
+set curplottitle="AdityaVikramSingh2026122003"
+plot v(exp_sum) v(act_sum)+35 v(err_flag)*10+70
+.endc
+.end

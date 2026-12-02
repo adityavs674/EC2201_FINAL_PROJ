@@ -1,0 +1,110 @@
+* Part-2 8-Bit SIMD 4-Cycle Mode 1 & Mode 0 Verification (PEX @ 0.930 GHz)
+.include TSMC_180nm.txt
+.include simd_8bit_pex.spice
+.include load_inv_pex.spice
+
+.param FREQ=0.93G
+.param TCLK={1/FREQ}
+
+vvdd vdd 0 1.8
+
+
+Xsimd a0_in a1_in a2_in a3_in a4_in a5_in a6_in a7_in
++ b0_in b1_in b2_in b3_in b4_in b5_in b6_in b7_in
++ c0_in mode_in clk
++ s0_q s1_q s2_q s3_q s4_q s5_q s6_q s7_q cout_lo_q cout_hi_q vdd 0 simd_8bit
+
+xLoad_S0      s0_q      s0_load      vdd 0 LOAD_INV
+xLoad_S1      s1_q      s1_load      vdd 0 LOAD_INV
+xLoad_S2      s2_q      s2_load      vdd 0 LOAD_INV
+xLoad_S3      s3_q      s3_load      vdd 0 LOAD_INV
+xLoad_Cout_lo cout_lo_q cout_lo_load vdd 0 LOAD_INV
+xLoad_S4      s4_q      s4_load      vdd 0 LOAD_INV
+xLoad_S5      s5_q      s5_load      vdd 0 LOAD_INV
+xLoad_S6      s6_q      s6_load      vdd 0 LOAD_INV
+xLoad_S7      s7_q      s7_load      vdd 0 LOAD_INV
+xLoad_Cout_hi cout_hi_q cout_hi_load vdd 0 LOAD_INV
+
+
+vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 20p 20p {0.5*TCLK - 20p} {TCLK})
+
+vb0 b0_in 0 DC 1.8
+vb1 b1_in 0 DC 1.8
+vb2 b2_in 0 DC 1.8
+vb3 b3_in 0 DC 1.8
+vb4 b4_in 0 DC 1.8
+vb5 b5_in 0 DC 1.8
+vb6 b6_in 0 DC 1.8
+vb7 b7_in 0 DC 1.8
+
+va1 a1_in 0 DC 0
+va2 a2_in 0 DC 0
+va3 a3_in 0 DC 0
+va5 a5_in 0 DC 0
+va6 a6_in 0 DC 0
+va7 a7_in 0 DC 0
+vc0 c0_in 0 DC 0
+
+va0   a0_in   0 PULSE(0   1.8 {0.8*TCLK} 20p 20p {TCLK - 20p} {2*TCLK})
+vmode mode_in 0 PULSE(1.8 0   {2.8*TCLK} 20p 20p {10*TCLK}    {20*TCLK})
+va4   a4_in   0 PULSE(0   1.8 {3.8*TCLK} 20p 20p {TCLK - 20p} {20*TCLK})
+
+.control
+tran 2p 9.0000n
+setcs curplottitle="AdityaVikramSingh2026122003"
+
+meas tran t_edge2 WHEN v(clk)=0.9 RISE=2
+meas tran t_edge3 WHEN v(clk)=0.9 RISE=3
+meas tran t_edge4 WHEN v(clk)=0.9 RISE=4
+meas tran t_edge5 WHEN v(clk)=0.9 RISE=5
+meas tran t_edge6 WHEN v(clk)=0.9 RISE=6
+
+let tclk_ns  = (t_edge3 - t_edge2) * 1e9
+let freq_ghz = 1 / tclk_ns
+let half_clk = 0.5 * (t_edge3 - t_edge2)
+
+let t_c1 = t_edge3 + half_clk
+let t_c2 = t_edge4 + half_clk
+let t_c3 = t_edge5 + half_clk
+let t_c4 = t_edge6 + half_clk
+
+meas tran c4_m1_1 FIND v(cout_lo_q) AT=$&t_c1
+meas tran c8_m1_1 FIND v(cout_hi_q) AT=$&t_c1
+meas tran s7_m1_1 FIND v(s7_q)      AT=$&t_c1
+meas tran s3_m1_1 FIND v(s3_q)      AT=$&t_c1
+
+meas tran c8_m1_0 FIND v(cout_hi_q) AT=$&t_c2
+meas tran s7_m1_0 FIND v(s7_q)      AT=$&t_c2
+meas tran s3_m1_0 FIND v(s3_q)      AT=$&t_c2
+
+meas tran c4_m0_b FIND v(cout_lo_q) AT=$&t_c3
+meas tran c8_m0_b FIND v(cout_hi_q) AT=$&t_c3
+meas tran s7_m0_b FIND v(s7_q)      AT=$&t_c3
+
+meas tran c4_m0_h FIND v(cout_lo_q) AT=$&t_c4
+meas tran c8_m0_h FIND v(cout_hi_q) AT=$&t_c4
+meas tran s7_m0_h FIND v(s7_q)      AT=$&t_c4
+
+meas tran t_clk_to_c4    TRIG v(clk) VAL=0.9 RISE=2 TARG v(Xsimd.xInv_C4/a) VAL=0.9 FALL=1 TD=$&t_edge2
+meas tran t_clk_to_c8    TRIG v(clk) VAL=0.9 RISE=2 TARG v(Xsimd.xFF_Cout_hi/d) VAL=0.9 FALL=1 TD=$&t_edge2
+meas tran t_clk_to_s7_LH TRIG v(clk) VAL=0.9 RISE=2 TARG v(Xsimd.xFF_S7/d) VAL=0.9 RISE=1 TD=$&t_edge2
+meas tran t_clk_to_s7_HL TRIG v(clk) VAL=0.9 RISE=3 TARG v(Xsimd.xFF_S7/d) VAL=0.9 FALL=1 TD=$&t_edge3
+
+set m1_ok = 0
+if (c4_m1_1 > 1.5) & (c8_m1_1 > 1.5) & (s7_m1_1 < 0.3) & (c8_m1_0 < 0.3) & (s7_m1_0 > 1.5)
+  set m1_ok = 1
+end
+
+set m0_ok = 0
+if (c4_m0_b > 1.5) & (c8_m0_b < 0.3) & (s7_m0_b > 1.5) & (c4_m0_h < 0.3) & (c8_m0_h > 1.5) & (s7_m0_h < 0.3)
+  set m0_ok = 1
+end
+
+if ($m1_ok = 1) & ($m0_ok = 1)
+  echo "RESULT: PASS"
+else
+  echo "RESULT: FAIL M1=$m1_ok M0=$m0_ok"
+end
+echo 'Post-layout 0.93 GHz check complete'
+.endc
+.end

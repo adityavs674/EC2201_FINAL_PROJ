@@ -1,0 +1,22 @@
+* Q3 Isolated Pre-Layout Netlist: NAND2
+.param LAMBDA=0.09u
+.param width_N=1.8u
+.param width_P={1.8*width_N}
+
+.subckt NAND2 a b out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mp2 out b vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a n1 gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  b gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+.ends NAND2
+
+.subckt LOAD_INV a out vdd gnd
+mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
++ AS={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+mn1 out a gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
++ AS={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+.ends LOAD_INV

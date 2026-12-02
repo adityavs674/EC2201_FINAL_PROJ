@@ -1,0 +1,26 @@
+* Q4 Isolated TSPC_INV_DFF + LOAD_INV (Pre-Layout)
+.param LAMBDA=0.09u
+.param width_N=1.8u
+.param width_P={1.8*width_N}
+
+.subckt TSPC_INV_DFF d clk qn vdd gnd
+* Stage 1: Wp = 4.50u , Wn = 1.62u
+mp1 p1 d   vdd vdd CMOSP W=4.50u L=0.18u AS=2.03p PS=9.90u AD=2.03p PD=9.90u
+mp2 x  clk p1  vdd CMOSP W=4.50u L=0.18u AS=2.03p PS=9.90u AD=2.03p PD=9.90u
+mn1 x  d   gnd gnd CMOSN W=1.62u L=0.18u AS=0.73p PS=4.14u AD=0.73p PD=4.14u
+* Stage 2: Wp = 2.70u, Wn = 4.68u
+mp3 y  clk vdd vdd CMOSP W=2.70u L=0.18u AS=1.22p PS=6.30u AD=1.22p PD=6.30u
+mn2 y  x   n2  gnd CMOSN W=4.68u L=0.18u AS=2.11p PS=10.26u AD=2.11p PD=10.26u
+mn3 n2 clk gnd gnd CMOSN W=4.68u L=0.18u AS=2.11p PS=10.26u AD=2.11p PD=10.26u
+* Stage 3: Wp = 5.40u , Wn = 3.06u
+mp4 qn y   vdd vdd CMOSP W=5.40u L=0.18u AS=2.43p PS=11.70u AD=2.43p PD=11.70u
+mn4 qn y   n3  gnd CMOSN W=3.06u L=0.18u AS=1.38p PS=7.02u AD=1.38p PD=7.02u
+mn5 n3 clk gnd gnd CMOSN W=3.06u L=0.18u AS=1.38p PS=7.02u AD=1.38p PD=7.02u
+.ends TSPC_INV_DFF
+
+.subckt LOAD_INV a out vdd gnd
+mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
++ AS={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+mn1 out a gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
++ AS={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+.ends LOAD_INV

@@ -1,0 +1,25 @@
+* Q4 TSPC_INV_DFF Setup Time Sweep (PRE, worst-case 1->0 shown; edit vd for 0->1)
+.include ../../../TSMC_180nm.txt
+.include tspc_inv_dff_pre.spice
+
+.param dt_ps = 200
+vvdd vdd 0 1.8
+Xff d clk qn vdd 0 TSPC_INV_DFF
+Xld qn ld_o vdd 0 LOAD_INV
+vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.48n 1.0n)
+* Rising clk edge #2 50% crossing at 1.51ns; d falls at (1.51ns - dt_ps)
+vd d 0 PWL(0 1.8 {1.50n - dt_ps*1p} 1.8 {1.52n - dt_ps*1p} 0)
+
+.control
+foreach dp 200 120 90 80 77 75 72 68 61 55
+  alterparam dt_ps = $dp
+  reset
+  tran 1p 2.45n
+setcs curplottitle="AdityaVikramSingh2026122003"
+  meas tran tpcq TRIG v(clk) VAL=0.9 RISE=2 TARG v(qn) VAL=0.9 RISE=1 TD=1.50n
+  meas tran qend FIND v(qn) AT=2.35n
+  echo "SETUP_PRE dt_ps=$dp tpcq=$&tpcq qend=$&qend"
+  destroy all
+end
+.endc
+.end

@@ -1,0 +1,16 @@
+* NGSPICE file created from INV.ext - technology: scmos
+
+
+
+.subckt INV a out vdd gnd
+M1000 out a gnd Gnd CMOSN w=1.8u l=0.18u
++  ad=1.62p pd=5.4u as=1.62p ps=5.4u
+M1001 out a vdd vdd CMOSP w=3.24u l=0.18u
++  ad=2.916p pd=8.28u as=2.916p ps=8.28u
+C0 a gnd 0.00226f
+C1 a vdd 0.05129f
+C2 a out 0.04605f
+C3 gnd out 0
+C4 out vdd 0.02423f
+.ends
+

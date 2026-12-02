@@ -1,0 +1,30 @@
+* Q3 Isolated Pre-Layout Netlist: FAST_SUM_XOR
+.param LAMBDA=0.09u
+.param width_N=1.8u
+.param width_P={1.8*width_N}
+
+.subckt TGATE in out en en_b vdd gnd mult=1
+mp1 out en_b in vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out en   in gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends TGATE
+
+.subckt FAST_SUM_XOR p pn c out vdd gnd mult=0.70
+xtg c out pn p vdd gnd TGATE mult={1.1*mult}
+mp_en p1  pn vdd vdd CMOSP W={mult*1.45*width_P} L={2*LAMBDA}
++ AS={5*mult*1.45*width_P*LAMBDA} PS={10*LAMBDA+2.9*mult*width_P} AD={5*mult*1.45*width_P*LAMBDA} PD={10*LAMBDA+2.9*mult*width_P}
+mp_d  out c  p1  vdd CMOSP W={mult*1.45*width_P} L={2*LAMBDA}
++ AS={5*mult*1.45*width_P*LAMBDA} PS={10*LAMBDA+2.9*mult*width_P} AD={5*mult*1.45*width_P*LAMBDA} PD={10*LAMBDA+2.9*mult*width_P}
+mn_d  out c  n1  gnd CMOSN W={mult*1.45*width_N} L={2*LAMBDA}
++ AS={5*mult*1.45*width_N*LAMBDA} PS={10*LAMBDA+2.9*mult*width_N} AD={5*mult*1.45*width_N*LAMBDA} PD={10*LAMBDA+2.9*mult*width_N}
+mn_en n1  p  gnd gnd CMOSN W={mult*1.45*width_N} L={2*LAMBDA}
++ AS={5*mult*1.45*width_N*LAMBDA} PS={10*LAMBDA+2.9*mult*width_N} AD={5*mult*1.45*width_N*LAMBDA} PD={10*LAMBDA+2.9*mult*width_N}
+.ends FAST_SUM_XOR
+
+.subckt LOAD_INV a out vdd gnd
+mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
++ AS={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+mn1 out a gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
++ AS={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+.ends LOAD_INV

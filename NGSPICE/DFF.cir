@@ -1,0 +1,124 @@
+TSPC_INV_DFF_TIMING_CHAR
+.include TSMC_180nm.txt
+.param LAMBDA=0.09u
+.param width_N=0.9u
+.param width_P={1.8*width_N}
+.param TSU=500p
+.param THD=500p
+
+vdd vdd 0 1.8
+
+.subckt TSPC_INV_DFF d clk qn vdd gnd
+mp1 p1 d   vdd vdd CMOSP W={1.4*width_P} L={2*LAMBDA}
++ AS={5*1.4*width_P*LAMBDA} PS={10*LAMBDA+2.8*width_P} AD={5*1.4*width_P*LAMBDA} PD={10*LAMBDA+2.8*width_P}
+mp2 x  clk p1  vdd CMOSP W={1.4*width_P} L={2*LAMBDA}
++ AS={5*1.4*width_P*LAMBDA} PS={10*LAMBDA+2.8*width_P} AD={5*1.4*width_P*LAMBDA} PD={10*LAMBDA+2.8*width_P}
+mn1 x  d   gnd gnd CMOSN W={0.9*width_N} L={2*LAMBDA}
++ AS={5*0.9*width_N*LAMBDA} PS={10*LAMBDA+1.8*width_N} AD={5*0.9*width_N*LAMBDA} PD={10*LAMBDA+1.8*width_N}
+mp3 y  clk vdd vdd CMOSP W={0.84*width_P} L={2*LAMBDA}
++ AS={5*0.84*width_P*LAMBDA} PS={10*LAMBDA+1.68*width_P} AD={5*0.84*width_P*LAMBDA} PD={10*LAMBDA+1.68*width_P}
+mn2 y  x   n2  gnd CMOSN W={2.64*width_N} L={2*LAMBDA}
++ AS={5*2.64*width_N*LAMBDA} PS={10*LAMBDA+5.28*width_N} AD={5*2.64*width_N*LAMBDA} PD={10*LAMBDA+5.28*width_N}
+mn3 n2 clk gnd gnd CMOSN W={2.64*width_N} L={2*LAMBDA}
++ AS={5*2.64*width_N*LAMBDA} PS={10*LAMBDA+5.28*width_N} AD={5*2.64*width_N*LAMBDA} PD={10*LAMBDA+5.28*width_N}
+mp4 qn y   vdd vdd CMOSP W={1.68*width_P} L={2*LAMBDA}
++ AS={5*1.68*width_P*LAMBDA} PS={10*LAMBDA+3.36*width_P} AD={5*1.68*width_P*LAMBDA} PD={10*LAMBDA+3.36*width_P}
+mn4 qn y   n3  gnd CMOSN W={1.68*width_N} L={2*LAMBDA}
++ AS={5*1.68*width_N*LAMBDA} PS={10*LAMBDA+3.36*width_N} AD={5*1.68*width_N*LAMBDA} PD={10*LAMBDA+3.36*width_N}
+mn5 n3 clk gnd gnd CMOSN W={1.68*width_N} L={2*LAMBDA}
++ AS={5*1.68*width_N*LAMBDA} PS={10*LAMBDA+3.36*width_N} AD={5*1.68*width_N*LAMBDA} PD={10*LAMBDA+3.36*width_N}
+.ends TSPC_INV_DFF
+
+x1 d clk qn vdd 0 TSPC_INV_DFF
+
+vclk clk 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+vd   d   0 PWL(0 0 {3.0n-TSU} 0 {3.0n-TSU+50p} 1.8 {7.0n-TSU} 1.8 {7.0n-TSU+50p} 0 8.2n 0 8.25n 1.8 10.0n 1.8 10.05n 0 {11.0n+THD} 0 {11.0n+THD+50p} 1.8 12.2n 1.8 12.25n 0 14.0n 0 14.05n 1.8 {15.0n+THD} 1.8 {15.0n+THD+50p} 0)
+
+.control
+tran 2p 16.5n
+meas tran tcq_hl_nom TRIG v(clk) VAL=0.9 RISE=2 TARG v(qn) VAL=0.9 FALL=1 TD=2.95n
+meas tran tcq_lh_nom TRIG v(clk) VAL=0.9 RISE=4 TARG v(qn) VAL=0.9 RISE=1 TD=6.95n
+let tcq_avg = (tcq_hl_nom + tcq_lh_nom) / 2
+let l_hl = 1.10 * tcq_hl_nom
+let l_lh = 1.10 * tcq_lh_nom
+
+set nom_hl  = $&tcq_hl_nom
+set nom_lh  = $&tcq_lh_nom
+set nom_avg = $&tcq_avg
+set lim_hl  = $&l_hl
+set lim_lh  = $&l_lh
+
+set tsu_01 = 500e-12
+set tsu_10 = 500e-12
+set thd_01 = 500e-12
+set thd_10 = 500e-12
+
+foreach t 150e-12 130e-12 110e-12 100e-12 90e-12 80e-12 70e-12 60e-12 50e-12 40e-12 30e-12 20e-12 10e-12 0 -10e-12
+  alterparam TSU = $t
+  alterparam THD = 500e-12
+  reset
+  tran 2p 8.5n
+
+  meas tran q_su01 FIND v(qn) AT=4.0n
+  if (q_su01 < 0.2)
+    meas tran tcq_01 TRIG v(clk) VAL=0.9 RISE=2 TARG v(qn) VAL=0.9 FALL=1 TD=2.95n
+    if (tcq_01 < $lim_hl)
+      set tsu_01 = $t
+    end
+  end
+
+  meas tran q_su10 FIND v(qn) AT=8.0n
+  if (q_su10 > 1.6)
+    meas tran tcq_10 TRIG v(clk) VAL=0.9 RISE=4 TARG v(qn) VAL=0.9 RISE=1 TD=6.95n
+    if (tcq_10 < $lim_lh)
+      set tsu_10 = $t
+    end
+  end
+end
+
+foreach t 100e-12 80e-12 70e-12 60e-12 50e-12 40e-12 30e-12 20e-12 10e-12 0 -10e-12 -20e-12 -30e-12
+  alterparam TSU = 500e-12
+  alterparam THD = $t
+  reset
+  tran 2p 16.5n
+
+  meas tran q_hd01 FIND v(qn) AT=12.0n
+  if (q_hd01 > 1.6)
+    meas tran tcq_h01 TRIG v(clk) VAL=0.9 RISE=6 TARG v(qn) VAL=0.9 RISE=1 TD=10.95n
+    if (tcq_h01 < $lim_lh)
+      set thd_01 = $t
+    end
+  end
+
+  meas tran q_hd10 FIND v(qn) AT=16.0n
+  if (q_hd10 < 0.2)
+    meas tran tcq_h10 TRIG v(clk) VAL=0.9 RISE=8 TARG v(qn) VAL=0.9 FALL=1 TD=14.95n
+    if (tcq_h10 < $lim_hl)
+      set thd_10 = $t
+    end
+  end
+end
+
+alterparam TSU = 500e-12
+alterparam THD = 500e-12
+reset
+tran 2p 16.5n
+
+echo "============================================================"
+echo " 9T-TSPC DFF TIMING SUMMARY (10% t_cq Degradation Rule)"
+echo "============================================================"
+echo " Clock-to-Q (HL, d=1) : $nom_hl s"
+echo " Clock-to-Q (LH, d=0) : $nom_lh s"
+echo " Clock-to-Q (Average) : $nom_avg s"
+echo "------------------------------------------------------------"
+echo " Setup Time (d: 0->1) : $tsu_01 s"
+echo " Setup Time (d: 1->0) : $tsu_10 s  <-- Worst-case T_setup"
+echo "------------------------------------------------------------"
+echo " Hold Time  (d: 0->1) : $thd_01 s  <-- Worst-case T_hold"
+echo " Hold Time  (d: 1->0) : $thd_10 s"
+echo "============================================================"
+
+set curplottitle="AdityaVikramSingh2026122003"
+plot v(clk) v(d)+2 v(qn)+4
+.endc
+.end

@@ -1,0 +1,38 @@
+* Part-II Q4b: 10-Cycle Average Power @ 0.93 GHz (base_pex)
+.include TSMC_180nm.txt
+.include baseline_8bit_pex.spice
+.param FREQ=0.93G
+.param TCLK={1/FREQ}
+vvdd vdd 0 1.8
+
+Xbase a0_in a1_in a2_in a3_in a4_in a5_in a6_in a7_in
++ b0_in b1_in b2_in b3_in b4_in b5_in b6_in b7_in c0_in clk
++ s0_q s1_q s2_q s3_q s4_q s5_q s6_q s7_q cout_lo_q cout_hi_q vdd 0 baseline_8bit
+
+vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 20p 20p {0.5*TCLK - 20p} {TCLK})
+va0 a0_in 0 PULSE(0 1.8 {0.8*TCLK} 20p 20p {TCLK - 20p} {2*TCLK})
+va1 a1_in 0 PULSE(0 1.8 {0.8*TCLK} 20p 20p {2*TCLK - 20p} {4*TCLK})
+va2 a2_in 0 DC 0
+va3 a3_in 0 PULSE(0 1.8 {1.8*TCLK} 20p 20p {2*TCLK - 20p} {4*TCLK})
+va4 a4_in 0 PULSE(0 1.8 {0.8*TCLK} 20p 20p {TCLK - 20p} {2*TCLK})
+va5 a5_in 0 DC 0
+va6 a6_in 0 PULSE(0 1.8 {1.8*TCLK} 20p 20p {2*TCLK - 20p} {4*TCLK})
+va7 a7_in 0 DC 0
+vb0 b0_in 0 DC 1.8
+vb1 b1_in 0 DC 1.8
+vb2 b2_in 0 PULSE(1.8 0 {0.8*TCLK} 20p 20p {2*TCLK - 20p} {4*TCLK})
+vb3 b3_in 0 DC 1.8
+vb4 b4_in 0 DC 1.8
+vb5 b5_in 0 PULSE(0 1.8 {1.8*TCLK} 20p 20p {2*TCLK - 20p} {4*TCLK})
+vb6 b6_in 0 DC 1.8
+vb7 b7_in 0 DC 1.8
+vc0 c0_in 0 PULSE(0 1.8 {0.8*TCLK} 20p 20p {2*TCLK - 20p} {4*TCLK})
+
+.control
+tran 5p 12.9032n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran i_avg AVG i(vvdd) FROM=1.6129n TO=12.3656n
+let p_avg_mw = -1.8 * i_avg * 1e3
+print p_avg_mw
+.endc
+.end

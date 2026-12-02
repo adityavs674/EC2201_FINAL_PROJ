@@ -1,0 +1,55 @@
+* Part-II Q3: SIMD Mode 0 (Dual 4-bit) Critical Path A=0xFF, B=0x00, C0: 0->1 (pex)
+.include TSMC_180nm.txt
+.include simd_8bit_pex.spice
+.include load_inv_pex.spice
+.param TCLK=2.0n
+vvdd vdd 0 1.8
+
+Xsimd a0_in a1_in a2_in a3_in a4_in a5_in a6_in a7_in
++ b0_in b1_in b2_in b3_in b4_in b5_in b6_in b7_in
++ c0_in mode_in clk
++ s0_q s1_q s2_q s3_q s4_q s5_q s6_q s7_q cout_lo_q cout_hi_q vdd 0 simd_8bit
+xLoad_S0 s0_q s0_load vdd 0 LOAD_INV
+xLoad_S1 s1_q s1_load vdd 0 LOAD_INV
+xLoad_S2 s2_q s2_load vdd 0 LOAD_INV
+xLoad_S3 s3_q s3_load vdd 0 LOAD_INV
+xLoad_Cout_lo cout_lo_q cout_lo_load vdd 0 LOAD_INV
+xLoad_S4 s4_q s4_load vdd 0 LOAD_INV
+xLoad_S5 s5_q s5_load vdd 0 LOAD_INV
+xLoad_S6 s6_q s6_load vdd 0 LOAD_INV
+xLoad_S7 s7_q s7_load vdd 0 LOAD_INV
+xLoad_Cout_hi cout_hi_q cout_hi_load vdd 0 LOAD_INV
+vclk clk 0 PULSE(0 1.8 1.0n 20p 20p 0.98n 2.0n)
+va0 a0_in 0 DC 1.8
+va1 a1_in 0 DC 1.8
+va2 a2_in 0 DC 1.8
+va3 a3_in 0 DC 1.8
+va4 a4_in 0 DC 1.8
+va5 a5_in 0 DC 1.8
+va6 a6_in 0 DC 1.8
+va7 a7_in 0 DC 1.8
+vb0 b0_in 0 DC 0
+vb1 b1_in 0 DC 0
+vb2 b2_in 0 DC 0
+vb3 b3_in 0 DC 0
+vb4 b4_in 0 DC 0
+vb5 b5_in 0 DC 0
+vb6 b6_in 0 DC 0
+vb7 b7_in 0 DC 0
+vmode mode_in 0 DC 0
+vc0 c0_in 0 PULSE(0 1.8 3.4n 20p 20p 4.0n 10.0n)
+
+.control
+tran 2p 8.5n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran t_c0n_to_s3    TRIG v(Xsimd.xFF_C0/qn) VAL=0.9 FALL=1 TD=3.5n TARG v(Xsimd.xFF_S3/d) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c0n_to_c4    TRIG v(Xsimd.xFF_C0/qn) VAL=0.9 FALL=1 TD=3.5n TARG v(Xsimd.xInv_C4/a) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_clk_to_s3nd  TRIG v(clk) VAL=0.9 RISE=3 TARG v(Xsimd.xFF_S3/d) VAL=0.9 RISE=1 TD=4.9n
+meas tran t_clk_to_c4nd  TRIG v(clk) VAL=0.9 RISE=3 TARG v(Xsimd.xInv_C4/a) VAL=0.9 FALL=1 TD=4.9n
+meas tran t_clk_to_s3q   TRIG v(clk) VAL=0.9 RISE=4 TARG v(s3_q) VAL=0.9 FALL=1 TD=6.9n
+meas tran s3_chk FIND v(s3_q) AT=7.8n
+meas tran c4_chk FIND v(cout_lo_q) AT=7.8n
+meas tran s7_blocked FIND v(s7_q) AT=7.8n
+meas tran c8_blocked FIND v(cout_hi_q) AT=7.8n
+.endc
+.end

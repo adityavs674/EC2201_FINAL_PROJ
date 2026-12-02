@@ -1,0 +1,26 @@
+* Q4 TSPC_INV_DFF Hold Time Sweep (PEX, worst-case 1->0->1)
+.include ../../../TSMC_180nm.txt
+.include tspc_inv_dff_pex.spice
+.include load_inv_pex.spice
+
+.param dt_ps = 100
+vvdd vdd 0 1.8
+Xff d clk qn vdd 0 TSPC_INV_DFF
+Xld qn ld_o vdd 0 LOAD_INV
+vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.48n 1.0n)
+* Rising clk edge #2 50% crossing at 1.51ns; d reverts 0->1 at (1.51ns + dt_ps)
+vd d 0 PWL(0 1.8 1.0n 1.8 1.02n 0 {1.50n + dt_ps*1p} 0 {1.52n + dt_ps*1p} 1.8)
+
+.control
+foreach dp 100 50 30 25 24 22 20 18 15
+  alterparam dt_ps = $dp
+  reset
+  tran 1p 2.45n
+setcs curplottitle="AdityaVikramSingh2026122003"
+  meas tran tpcq TRIG v(clk) VAL=0.9 RISE=2 TARG v(qn) VAL=0.9 RISE=1 TD=1.50n
+  meas tran qend FIND v(qn) AT=2.35n
+  echo "HOLD_PEX dt_ps=$dp tpcq=$&tpcq qend=$&qend"
+  destroy all
+end
+.endc
+.end

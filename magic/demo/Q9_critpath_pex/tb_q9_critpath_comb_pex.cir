@@ -1,0 +1,39 @@
+* Q9 Post-Layout Critical Path Delay (A=1111, B=0000, C0 toggling 0->1 & 1->0)
+.include ../../../TSMC_180nm.txt
+.include cla_4bit_pex.spice
+.include tspc_inv_dff_pex.spice
+
+vvdd vdd 0 1.8
+Xcla an0 an1 an2 an3 bn0 bn1 bn2 bn3 c0n s0_nd s1_nd s2_nd s3_nd cout_nd vdd 0 cla_4bit
+Xff0 s0_nd   clk_i s0_q vdd 0 TSPC_INV_DFF
+Xff1 s1_nd   clk_i s1_q vdd 0 TSPC_INV_DFF
+Xff2 s2_nd   clk_i s2_q vdd 0 TSPC_INV_DFF
+Xff3 s3_nd   clk_i s3_q vdd 0 TSPC_INV_DFF
+Xffc cout_nd clk_i co_q vdd 0 TSPC_INV_DFF
+vclk_i clk_i 0 DC 0
+
+van0 an0 0 DC 0
+van1 an1 0 DC 0
+van2 an2 0 DC 0
+van3 an3 0 DC 0
+vbn0 bn0 0 DC 1.8
+vbn1 bn1 0 DC 1.8
+vbn2 bn2 0 DC 1.8
+vbn3 bn3 0 DC 1.8
+vc0n c0n 0 PWL(0 1.8 0.99n 1.8 1.01n 0 1.99n 0 2.01n 1.8)
+
+.control
+tran 1p 3.0n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran tp_c0_s0_lh TRIG v(c0n) VAL=0.9 FALL=1 TARG v(s0_nd)   VAL=0.9 RISE=1 TD=0.9n
+meas tran tp_c0_s1_lh TRIG v(c0n) VAL=0.9 FALL=1 TARG v(s1_nd)   VAL=0.9 RISE=1 TD=0.9n
+meas tran tp_c0_s2_lh TRIG v(c0n) VAL=0.9 FALL=1 TARG v(s2_nd)   VAL=0.9 RISE=1 TD=0.9n
+meas tran tp_c0_s3_lh TRIG v(c0n) VAL=0.9 FALL=1 TARG v(s3_nd)   VAL=0.9 RISE=1 TD=0.9n
+meas tran tp_c0_co_hl TRIG v(c0n) VAL=0.9 FALL=1 TARG v(cout_nd) VAL=0.9 FALL=1 TD=0.9n
+meas tran tp_c0_s0_hl TRIG v(c0n) VAL=0.9 RISE=1 TARG v(s0_nd)   VAL=0.9 FALL=1 TD=1.9n
+meas tran tp_c0_s1_hl TRIG v(c0n) VAL=0.9 RISE=1 TARG v(s1_nd)   VAL=0.9 FALL=1 TD=1.9n
+meas tran tp_c0_s2_hl TRIG v(c0n) VAL=0.9 RISE=1 TARG v(s2_nd)   VAL=0.9 FALL=1 TD=1.9n
+meas tran tp_c0_s3_hl TRIG v(c0n) VAL=0.9 RISE=1 TARG v(s3_nd)   VAL=0.9 FALL=1 TD=1.9n
+meas tran tp_c0_co_lh TRIG v(c0n) VAL=0.9 RISE=1 TARG v(cout_nd) VAL=0.9 RISE=1 TD=1.9n
+.endc
+.end

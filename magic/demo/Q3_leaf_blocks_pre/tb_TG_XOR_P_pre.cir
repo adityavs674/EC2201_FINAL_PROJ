@@ -1,0 +1,23 @@
+* Q3 Pre-Layout Functional & Delay Testbench: TG_XOR_P
+.include ../../../TSMC_180nm.txt
+.include TG_XOR_P_pre.spice
+
+vvdd vdd 0 1.8
+Xut a b out out_n vdd 0 TG_XOR_P
+Xld1 out ld1 vdd 0 LOAD_INV
+Xld2 out_n ld2 vdd 0 LOAD_INV
+va a 0 PWL(0 0 0.5n 0 0.52n 1.8 2.0n 1.8 2.02n 0)
+vb b 0 PWL(0 0 1.2n 0 1.22n 1.8 2.6n 1.8 2.62n 0)
+
+.control
+tran 1p 3.0n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran tplh TRIG v(a) VAL=0.9 RISE=1 TARG v(out) VAL=0.9 RISE=1
+meas tran tphl TRIG v(b) VAL=0.9 RISE=1 TARG v(out) VAL=0.9 FALL=1
+meas tran y00 FIND v(out) AT=0.4n
+meas tran y10 FIND v(out) AT=1.1n
+meas tran y11 FIND v(out) AT=1.9n
+meas tran y01 FIND v(out) AT=2.5n
+meas tran yn01 FIND v(out_n) AT=2.5n
+.endc
+.end

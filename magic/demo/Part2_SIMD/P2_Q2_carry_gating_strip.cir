@@ -1,0 +1,66 @@
+* Part-II Q2 Demo: Isolated SIMD Carry-Gating Logic Strip (Pre vs Post-Layout PEX)
+* Topology: mode_n -> xInv_Mode -> mode_true; cout_lo_nd -> xInv_C4 -> c4_true; xNand_C4(c4_true, mode_true) -> c4_gated_n
+.include TSMC_180nm.txt
+.param LAMBDA=0.09u
+.param width_N=1.8u
+.param width_P={1.8*width_N}
+
+.subckt INV_PRE a out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends INV_PRE
+
+.subckt NAND2_PRE a b out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mp2 out b vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a n1 gnd CMOSN W={2*mult*width_N} L={2*LAMBDA}
++ AS={5*2*mult*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*2*mult*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  b gnd gnd CMOSN W={2*mult*width_N} L={2*LAMBDA}
++ AS={5*2*mult*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*2*mult*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+.ends NAND2_PRE
+
+.include simd_8bit_pex.spice
+.include load_inv_pex.spice
+
+vvdd vdd 0 1.8
+* Test all 4 input combinations of (mode_in, cout_lo_nd):
+* t=0..2n : mode=1 (8-bit), cout_lo_nd=1 (C4=0) -> expect c4_gated_n = 1.8V (~C4 = 1)
+* t=2..4n : mode=1 (8-bit), cout_lo_nd=0 (C4=1) -> expect c4_gated_n = 0V   (~C4 = 0)
+* t=4..6n : mode=1 (8-bit), cout_lo_nd=1 (C4=0) -> expect c4_gated_n = 1.8V (measures C4=1->0 rising delay!)
+* t=6..8n : mode=0 (Dual4), cout_lo_nd=0 (C4=1) -> expect c4_gated_n = 1.8V (CARRY BLOCKED!)
+vmode mode_n     0 PULSE(0   1.8 5.95n 20p 20p 4.0n 12.0n)
+vc4nd cout_lo_nd 0 PULSE(1.8 0   1.95n 20p 20p 1.98n 3.96n)
+
+* Pre-layout Carry-Gating Strip
+xInvMode_pre mode_n     mode_t_pre vdd 0 INV_PRE
+xInvC4_pre   cout_lo_nd c4_t_pre   vdd 0 INV_PRE
+xNand_pre    c4_t_pre   mode_t_pre c4_g_pre vdd 0 NAND2_PRE
+xCap_pre     c4_g_pre   cap_p_out  vdd 0 LOAD_INV
+
+* Post-layout PEX Carry-Gating Strip (exact extracted INV + NAND2 cells)
+xInvMode_pex mode_n     mode_t_pex vdd 0 INV
+xInvC4_pex   cout_lo_nd c4_t_pex   vdd 0 INV
+xNand_pex    c4_t_pex   mode_t_pex c4_g_pex vdd 0 n_nand_a n_nand_b NAND2
+xCap_pex     c4_g_pex   cap_x_out  vdd 0 LOAD_INV
+
+.control
+tran 1p 8.0n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran g_m1_c0_pre FIND v(c4_g_pre) AT=1.5n
+meas tran g_m1_c1_pre FIND v(c4_g_pre) AT=3.5n
+meas tran g_m1_c0_b_pre FIND v(c4_g_pre) AT=5.5n
+meas tran g_m0_c1_pre FIND v(c4_g_pre) AT=7.5n
+meas tran g_m1_c0_pex FIND v(c4_g_pex) AT=1.5n
+meas tran g_m1_c1_pex FIND v(c4_g_pex) AT=3.5n
+meas tran g_m1_c0_b_pex FIND v(c4_g_pex) AT=5.5n
+meas tran g_m0_c1_pex FIND v(c4_g_pex) AT=7.5n
+meas tran td_hl_pre TRIG v(cout_lo_nd) VAL=0.9 FALL=1 TARG v(c4_g_pre) VAL=0.9 FALL=1
+meas tran td_lh_pre TRIG v(cout_lo_nd) VAL=0.9 RISE=1 TARG v(c4_g_pre) VAL=0.9 RISE=1
+meas tran td_hl_pex TRIG v(cout_lo_nd) VAL=0.9 FALL=1 TARG v(c4_g_pex) VAL=0.9 FALL=1
+meas tran td_lh_pex TRIG v(cout_lo_nd) VAL=0.9 RISE=1 TARG v(c4_g_pex) VAL=0.9 RISE=1
+.endc
+.end

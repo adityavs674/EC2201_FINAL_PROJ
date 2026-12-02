@@ -1,0 +1,40 @@
+* Part-II Q4a: Baseline Direct 8-bit Critical Path A=0xFF, B=0x00, C0: 0->1 (pex)
+.include TSMC_180nm.txt
+.include baseline_8bit_pex.spice
+.param TCLK=2.0n
+vvdd vdd 0 1.8
+
+Xbase a0_in a1_in a2_in a3_in a4_in a5_in a6_in a7_in
++ b0_in b1_in b2_in b3_in b4_in b5_in b6_in b7_in c0_in clk
++ s0_q s1_q s2_q s3_q s4_q s5_q s6_q s7_q cout_lo_q cout_hi_q vdd 0 baseline_8bit
+vclk clk 0 PULSE(0 1.8 1.0n 20p 20p 0.98n 2.0n)
+va0 a0_in 0 DC 1.8
+va1 a1_in 0 DC 1.8
+va2 a2_in 0 DC 1.8
+va3 a3_in 0 DC 1.8
+va4 a4_in 0 DC 1.8
+va5 a5_in 0 DC 1.8
+va6 a6_in 0 DC 1.8
+va7 a7_in 0 DC 1.8
+vb0 b0_in 0 DC 0
+vb1 b1_in 0 DC 0
+vb2 b2_in 0 DC 0
+vb3 b3_in 0 DC 0
+vb4 b4_in 0 DC 0
+vb5 b5_in 0 DC 0
+vb6 b6_in 0 DC 0
+vb7 b7_in 0 DC 0
+vc0 c0_in 0 PULSE(0 1.8 3.4n 20p 20p 4.0n 10.0n)
+.control
+tran 2p 8.5n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran t_c0n_to_c4    TRIG v(Xbase.c0n) VAL=0.9 FALL=1 TD=3.5n TARG v(Xbase.cout_lo_nd) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_c0n_to_c8    TRIG v(Xbase.c0n) VAL=0.9 FALL=1 TD=3.5n TARG v(Xbase.cout_hi_nd) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_c0n_to_s7    TRIG v(Xbase.c0n) VAL=0.9 FALL=1 TD=3.5n TARG v(Xbase.s7_nd) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_clk_to_s7nd  TRIG v(clk) VAL=0.9 RISE=3 TARG v(Xbase.s7_nd) VAL=0.9 RISE=1 TD=4.9n
+meas tran t_clk_to_c8nd  TRIG v(clk) VAL=0.9 RISE=3 TARG v(Xbase.cout_hi_nd) VAL=0.9 FALL=1 TD=4.9n
+meas tran t_clk_to_s7q   TRIG v(clk) VAL=0.9 RISE=4 TARG v(s7_q) VAL=0.9 FALL=1 TD=6.9n
+meas tran s7_chk FIND v(s7_q) AT=7.8n
+meas tran c8_chk FIND v(cout_hi_q) AT=7.8n
+.endc
+.end

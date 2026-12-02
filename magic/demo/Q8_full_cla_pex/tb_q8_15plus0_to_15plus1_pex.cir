@@ -1,0 +1,37 @@
+* Q8 Post-Layout PEX Full System @ 1.80 GHz (15+0 <-> 15+1)
+.include ../../../TSMC_180nm.txt
+.include top_cla_tspc_pex.spice
+
+.param FREQ=1.80G
+.param TCLK={1/FREQ}
+vvdd vdd 0 1.8
+Xtop a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in clk
++ s0_q s1_q s2_q s3_q cout_q s0_load s1_load s2_load s3_load cout_load vdd 0 top_cla_tspc
+
+vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 20p 20p {0.5*TCLK - 20p} {TCLK})
+va3 a3_in 0 DC 0
+va2 a2_in 0 DC 0
+va1 a1_in 0 DC 0
+vb3 b3_in 0 DC 1.8
+vb2 b2_in 0 DC 1.8
+vb1 b1_in 0 DC 1.8
+vb0 b0_in 0 DC 1.8
+vc0 c0_in 0 DC 0
+va0 a0_in 0 PULSE(0 1.8 {0.8*TCLK} 20p 20p {TCLK - 20p} {2*TCLK})
+
+.control
+tran 1p 3.5n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran t_edge2 WHEN v(clk)=0.9 RISE=2
+meas tran t_edge3 WHEN v(clk)=0.9 RISE=3
+let t_check_16 = t_edge3 + 0.5 * (t_edge3 - t_edge2)
+let t_check_15 = t_edge3 + 1.5 * (t_edge3 - t_edge2)
+meas tran cout_when_16 FIND v(cout_q) AT=$&t_check_16
+meas tran s3_when_16   FIND v(s3_q)   AT=$&t_check_16
+meas tran cout_when_15 FIND v(cout_q) AT=$&t_check_15
+meas tran s3_when_15   FIND v(s3_q)   AT=$&t_check_15
+meas tran t_clk_to_cout TRIG v(clk) VAL=0.9 RISE=2 TARG v("Xtop.xFF_Cout/d") VAL=0.9 FALL=1 TD=$&t_edge2
+meas tran t_clk_to_s3   TRIG v(clk) VAL=0.9 RISE=2 TARG v("Xtop.xFF_S3/d")   VAL=0.9 RISE=1 TD=$&t_edge2
+echo "Q8_PEX_1P8G: cout16=$&cout_when_16 s3_16=$&s3_when_16 cout15=$&cout_when_15 s3_15=$&s3_when_15 t_clk_to_cout=$&t_clk_to_cout t_clk_to_s3=$&t_clk_to_s3"
+.endc
+.end

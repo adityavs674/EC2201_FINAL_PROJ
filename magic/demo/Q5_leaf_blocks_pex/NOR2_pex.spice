@@ -1,0 +1,38 @@
+* NGSPICE file created from NOR2.ext - technology: scmos
+
+
+
+.subckt NOR2 a b out vdd gnd
+M1000 gnd b out Gnd CMOSN w=0.9u l=0.18u
++  ad=0.405p pd=1.8u as=0.405p ps=1.8u
+M1001 a_42_78# b out vdd CMOSP w=3.24u l=0.18u
++  ad=1.458p pd=4.14u as=1.458p ps=4.14u
+M1002 vdd a a_42_78# vdd CMOSP w=3.24u l=0.18u
++  ad=2.916p pd=8.28u as=1.458p ps=4.14u
+M1003 a_18_78# a vdd vdd CMOSP w=3.24u l=0.18u
++  ad=1.458p pd=4.14u as=2.916p ps=8.28u
+M1004 out b a_18_78# vdd CMOSP w=3.24u l=0.18u
++  ad=1.458p pd=4.14u as=1.458p ps=4.14u
+M1005 out b gnd Gnd CMOSN w=0.9u l=0.18u
++  ad=0.405p pd=1.8u as=0.405p ps=1.8u
+M1006 gnd a out Gnd CMOSN w=0.9u l=0.18u
++  ad=0.81p pd=3.6u as=0.405p ps=1.8u
+M1007 out a gnd Gnd CMOSN w=0.9u l=0.18u
++  ad=0.405p pd=1.8u as=0.81p ps=3.6u
+C0 b gnd 0.0029f
+C1 vdd out 0.06663f
+C2 a out 0.0292f
+C3 a_42_78# out 0
+C4 vdd a 0.45651f
+C5 b out 0.18995f
+C6 a_42_78# vdd 0
+C7 a_42_78# a 0
+C8 a_18_78# out 0
+C9 out gnd 0.00112f
+C10 vdd b 0.08855f
+C11 a b 0.00177f
+C12 vdd a_18_78# 0
+C13 a a_18_78# 0
+C14 a gnd 0.0029f
+.ends
+

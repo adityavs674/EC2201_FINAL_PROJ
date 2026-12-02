@@ -1,0 +1,258 @@
+*
+.include TSMC_180nm.txt
+.param LAMBDA=0.09u
+.param width_N=0.9u
+.param width_P={1.8*width_N}
+.param FREQ=1.8G
+.param TCLK={1/FREQ}
+
+vdd vdd 0 1.8
+
+* Output Load Inverter
+.subckt LOAD_INV a out vdd gnd
+mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
++ AS={5*20*LAMBDA*LAMBDA} PS={10*LAMBDA+2*20*LAMBDA} AD={5*20*LAMBDA*LAMBDA} PD={10*LAMBDA+2*20*LAMBDA}
+mn1 out a gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
++ AS={5*10*LAMBDA*LAMBDA} PS={10*LAMBDA+2*10*LAMBDA} AD={5*10*LAMBDA*LAMBDA} PD={10*LAMBDA+2*10*LAMBDA}
+.ends LOAD_INV
+
+* 1. INVERTER
+.subckt INV a out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends INV
+
+* 2. TRANSMISSION GATE (ON when en=1, en_b=0)
+.subckt TGATE in out en en_b vdd gnd mult=1
+mp1 out en_b in vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out en   in gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends TGATE
+
+* 3. tspc flip flop
+.subckt TSPC_INV_DFF d clk qn vdd gnd
+* Stage 1: Wp = 4.50u , Wn = 1.62u 
+mp1 p1 d   vdd vdd CMOSP W=4.50u L=0.18u AS=2.03p PS=9.90u AD=2.03p PD=9.90u
+mp2 x  clk p1  vdd CMOSP W=4.50u L=0.18u AS=2.03p PS=9.90u AD=2.03p PD=9.90u
+mn1 x  d   gnd gnd CMOSN W=1.62u L=0.18u AS=0.73p PS=4.14u AD=0.73p PD=4.14u
+* Stage 2: Wp = 2.70u, Wn = 4.68u 
+mp3 y  clk vdd vdd CMOSP W=2.70u L=0.18u AS=1.22p PS=6.30u AD=1.22p PD=6.30u
+mn2 y  x   n2  gnd CMOSN W=4.68u L=0.18u AS=2.11p PS=10.26u AD=2.11p PD=10.26u
+mn3 n2 clk gnd gnd CMOSN W=4.68u L=0.18u AS=2.11p PS=10.26u AD=2.11p PD=10.26u
+* Stage 3: Wp = 5.40u , Wn = 3.06u 
+mp4 qn y   vdd vdd CMOSP W=5.40u L=0.18u AS=2.43p PS=11.70u AD=2.43p PD=11.70u
+mn4 qn y   n3  gnd CMOSN W=3.06u L=0.18u AS=1.38p PS=7.02u AD=1.38p PD=7.02u
+mn5 n3 clk gnd gnd CMOSN W=3.06u L=0.18u AS=1.38p PS=7.02u AD=1.38p PD=7.02u
+.ends TSPC_INV_DFF
+
+* 4. NAND2
+.subckt NAND2 a b out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mp2 out b vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a n1 gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  b gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+.ends NAND2
+
+* 5. NOR2
+.subckt NOR2 a b out vdd gnd mult=1
+mp1 p1  a vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp2 out b p1  vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+mn2 out b gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends NOR2
+
+* 6. OAI21
+.subckt OAI21 a b c out vdd gnd mult=1
+mp1 p1  a vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp2 out b p1  vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp3 out c vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn3 out c n1  gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn1 n1  a gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  b gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+.ends OAI21
+
+* 7. AOI21
+.subckt AOI21 a b c out vdd gnd mult=1
+mp1 p1  a vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp2 p1  b vdd vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mp3 out c p1  vdd CMOSP W={mult*2*width_P} L={2*LAMBDA}
++ AS={5*mult*2*width_P*LAMBDA} PS={10*LAMBDA+4*mult*width_P} AD={5*mult*2*width_P*LAMBDA} PD={10*LAMBDA+4*mult*width_P}
+mn1 out b n1  gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn2 n1  a gnd gnd CMOSN W={mult*2*width_N} L={2*LAMBDA}
++ AS={5*mult*2*width_N*LAMBDA} PS={10*LAMBDA+4*mult*width_N} AD={5*mult*2*width_N*LAMBDA} PD={10*LAMBDA+4*mult*width_N}
+mn3 out c gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends AOI21
+
+* 8. XOR, generates P and Pn
+.subckt TG_XOR_P a b out out_n vdd gnd mult=0.6
+* 1. Local inverter for b (2T)
+xinv_b b bn vdd gnd INV mult={0.8*mult}
+* 2. Transmission Gate: passes 'a' when b=0 (bn=1) (2T)
+xtg    a out bn b vdd gnd TGATE mult={mult}
+* 3. Rail-switched inverter: outputs '~a' when b=1 (bn=0) (2T)
+mp_inv out a b  vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn_inv out a bn gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+* 4. Complement inverter to generate Pn = ~P for FAST_SUM_XOR (2T)
+xinv_n out out_n vdd gnd INV mult={mult}
+.ends TG_XOR_P
+
+* 9. 6T SUM GATE (uniform 1.45*mult tristate sizing -> equal PMOS/NMOS heights, pure rectangle island)
+.subckt FAST_SUM_XOR p pn c out vdd gnd mult=0.70
+xtg c out pn p vdd gnd TGATE mult={1.1*mult}
+mp_en p1  pn vdd vdd CMOSP W={mult*1.45*width_P} L={2*LAMBDA}
++ AS={5*mult*1.45*width_P*LAMBDA} PS={10*LAMBDA+2.9*mult*width_P} AD={5*mult*1.45*width_P*LAMBDA} PD={10*LAMBDA+2.9*mult*width_P}
+mp_d  out c  p1  vdd CMOSP W={mult*1.45*width_P} L={2*LAMBDA}
++ AS={5*mult*1.45*width_P*LAMBDA} PS={10*LAMBDA+2.9*mult*width_P} AD={5*mult*1.45*width_P*LAMBDA} PD={10*LAMBDA+2.9*mult*width_P}
+mn_d  out c  n1  gnd CMOSN W={mult*1.45*width_N} L={2*LAMBDA}
++ AS={5*mult*1.45*width_N*LAMBDA} PS={10*LAMBDA+2.9*mult*width_N} AD={5*mult*1.45*width_N*LAMBDA} PD={10*LAMBDA+2.9*mult*width_N}
+mn_en n1  p  gnd gnd CMOSN W={mult*1.45*width_N} L={2*LAMBDA}
++ AS={5*mult*1.45*width_N*LAMBDA} PS={10*LAMBDA+2.9*mult*width_N} AD={5*mult*1.45*width_N*LAMBDA} PD={10*LAMBDA+2.9*mult*width_N}
+.ends FAST_SUM_XOR
+
+
+* 9 flip flops
+xFF_A0 a0_in clk an0 vdd gnd TSPC_INV_DFF 
+xFF_A1 a1_in clk an1 vdd gnd TSPC_INV_DFF 
+xFF_A2 a2_in clk an2 vdd gnd TSPC_INV_DFF
+xFF_A3 a3_in clk an3 vdd gnd TSPC_INV_DFF 
+
+xFF_B0 b0_in clk bn0 vdd gnd TSPC_INV_DFF 
+xFF_B1 b1_in clk bn1 vdd gnd TSPC_INV_DFF 
+xFF_B2 b2_in clk bn2 vdd gnd TSPC_INV_DFF 
+xFF_B3 b3_in clk bn3 vdd gnd TSPC_INV_DFF
+
+xFF_C0 c0_in clk c0n vdd gnd TSPC_INV_DFF
+
+* --- LAYER 0: True t_i (NAND2), True g_i (NOR2), True c0, Off-path P/Pn ---
+xt0 an0 bn0 t0 vdd gnd NAND2
+xt1 an1 bn1 t1 vdd gnd NAND2
+xt2 an2 bn2 t2 vdd gnd NAND2
+xt3 an3 bn3 t3 vdd gnd NAND2
+
+xg0 an0 bn0 g0 vdd gnd NOR2
+xg1 an1 bn1 g1 vdd gnd NOR2
+xg2 an2 bn2 g2 vdd gnd NOR2
+xg3 an3 bn3 g3 vdd gnd NOR2
+
+xP0 an0 bn0 P0 Pn0 vdd gnd TG_XOR_P
+xP1 an1 bn1 P1 Pn1 vdd gnd TG_XOR_P
+xP2 an2 bn2 P2 Pn2 vdd gnd TG_XOR_P
+xP3 an3 bn3 P3 Pn3 vdd gnd TG_XOR_P
+
+xc0 c0n c0 vdd gnd INV
+
+* LAYER 1: Active-Low 2-Bit Prefix Groups & C1n (All NAND2 / AOI21)
+xC1n  t0  c0 g0 C1n  vdd gnd AOI21
+xG10n t1  g0 g1 G10n vdd gnd AOI21
+xT10n t1  t0    T10n vdd gnd NAND2
+xG21n t2  g1 g2 G21n vdd gnd AOI21
+xT21n t2  t1    T21n vdd gnd NAND2
+xG32n t3  g2 g3 G32n vdd gnd AOI21
+xT32n t3  t2    T32n vdd gnd NAND2
+
+* LAYER 2: True C2, C3, & 4-Bit Group Signals G30, T30
+xC2  T10n c0n  G10n C2  vdd gnd OAI21
+xC3  T21n C1n  G21n C3  vdd gnd OAI21
+xG30 T32n G10n G32n G30 vdd gnd OAI21
+xT30 T32n T10n      T30 vdd gnd NOR2
+
+* LAYER 3: Active-Low cout_nd & s0_nd..s3_nd
+xCout_n c0  T30 G30 cout_nd vdd gnd AOI21
+
+xS0 P0  Pn0 c0n s0_nd vdd gnd FAST_SUM_XOR
+xS1 P1  Pn1 C1n s1_nd vdd gnd FAST_SUM_XOR
+xS2 Pn2 P2  C2  s2_nd vdd gnd FAST_SUM_XOR
+xS3 Pn3 P3  C3  s3_nd vdd gnd FAST_SUM_XOR
+
+
+* STAGE 3: 5 output flip flops + 20L/10L load
+
+xFF_S0   s0_nd   clk s0_q   vdd gnd TSPC_INV_DFF
+xFF_S1   s1_nd   clk s1_q   vdd gnd TSPC_INV_DFF 
+xFF_S2   s2_nd   clk s2_q   vdd gnd TSPC_INV_DFF 
+xFF_S3   s3_nd   clk s3_q   vdd gnd TSPC_INV_DFF 
+xFF_Cout cout_nd clk cout_q vdd gnd TSPC_INV_DFF 
+
+xLoad_S0   s0_q   s0_load   vdd gnd LOAD_INV
+xLoad_S1   s1_q   s1_load   vdd gnd LOAD_INV
+xLoad_S2   s2_q   s2_load   vdd gnd LOAD_INV
+xLoad_S3   s3_q   s3_load   vdd gnd LOAD_INV
+xLoad_Cout cout_q cout_load vdd gnd LOAD_INV
+
+* ===========================================================================
+* SINGLE-FREQUENCY TESTBENCH (Tests 15 + 0 = 15  <->  15 + 1 = 16)
+* ===========================================================================
+* 50% duty-cycle clock automatically calculated from FREQ
+vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 20p 20p {0.5*TCLK - 20p} {TCLK})
+
+* Fixed inputs: B = 1111 (15), A[3:1] = 000, C0 = 0
+va3 a3_in 0 DC 0
+va2 a2_in 0 DC 0
+va1 a1_in 0 DC 0
+vb3 b3_in 0 DC 1.8
+vb2 b2_in 0 DC 1.8
+vb1 b1_in 0 DC 1.8
+vb0 b0_in 0 DC 1.8
+vc0 c0_in 0 DC 0
+
+* a = 0001, b = 1111, c0 = 0
+va0 a0_in 0 PULSE(0 1.8 {0.8*TCLK} 20p 20p {TCLK - 20p} {2*TCLK})
+
+.control
+tran 1p 3.5n
+
+* Measure actual clock period & frequency from v(clk)
+meas tran t_edge2 WHEN v(clk)=0.9 RISE=2
+meas tran t_edge3 WHEN v(clk)=0.9 RISE=3
+let tclk_ns  = (t_edge3 - t_edge2) * 1e9
+let freq_ghz = 1 / tclk_ns
+
+
+let t_check_16 = t_edge3 + 0.5 * (t_edge3 - t_edge2)
+let t_check_15 = t_edge3 + 1.5 * (t_edge3 - t_edge2)
+
+meas tran cout_when_16 FIND v(cout_q) AT=$&t_check_16
+meas tran s3_when_16   FIND v(s3_q)   AT=$&t_check_16
+meas tran cout_when_15 FIND v(cout_q) AT=$&t_check_15
+meas tran s3_when_15   FIND v(s3_q)   AT=$&t_check_15
+
+meas tran t_clk_to_cout TRIG v(clk) VAL=0.9 RISE=2 TARG v(cout_nd) VAL=0.9 FALL=1 TD=$&t_edge2
+meas tran t_clk_to_s3   TRIG v(clk) VAL=0.9 RISE=2 TARG v(s3_nd)   VAL=0.9 RISE=1 TD=$&t_edge2
+
+
+if (cout_when_16 > 1.5) & (s3_when_16 < 0.3) & (cout_when_15 < 0.3) & (s3_when_15 > 1.5)
+  echo ">>> PASS at $&freq_ghz GHz (Period = $&tclk_ns ns)"
+else
+  echo ">>> FAIL at $&freq_ghz GHz (Period = $&tclk_ns ns)"
+end
+echo "For 15+1=16 -> cout_q = $&cout_when_16 V (want ~1.8V) | s3_q = $&s3_when_16 V (want ~0V)"
+echo "For 15+0=15 -> cout_q = $&cout_when_15 V (want ~0V)   | s3_q = $&s3_when_15 V (want ~1.8V)"
+print t_clk_to_cout t_clk_to_s3
+
+set curplottitle="4-Bit Hybrid CLA Test (15 <-> 16)"
+plot v(clk) v(a0_in)+2 v(s3_q)+4 v(cout_q)+6
+.endc
+.end

@@ -1,0 +1,38 @@
+* NGSPICE file created from FAST_SUM_XOR.ext - technology: scmos
+
+
+
+.subckt FAST_SUM_XOR p pn c out vdd gnd
+M1000 a_53_26# c out Gnd CMOSN w=1.8u l=0.18u
++  ad=0.972p pd=2.88u as=1.62p ps=5.4u
+M1001 gnd p a_53_26# Gnd CMOSN w=1.8u l=0.18u
++  ad=1.62p pd=5.4u as=0.972p ps=2.88u
+M1002 a_53_78# c out vdd CMOSP w=3.24u l=0.18u
++  ad=1.7496p pd=4.32u as=2.916p ps=8.28u
+M1003 vdd pn a_53_78# vdd CMOSP w=3.24u l=0.18u
++  ad=2.916p pd=8.28u as=1.7496p ps=4.32u
+M1004 out pn c Gnd CMOSN w=1.35u l=0.18u
++  ad=1.215p pd=4.5u as=1.215p ps=4.5u
+M1005 out p c vdd CMOSP w=2.52u l=0.18u
++  ad=2.268p pd=6.84u as=2.268p ps=6.84u
+C0 p pn 0.16494f
+C1 a_53_78# vdd 0
+C2 p c 0.01519f
+C3 a_53_78# out 0
+C4 a_53_26# c 0
+C5 vdd pn 0.56166f
+C6 gnd pn 0.10374f
+C7 pn out 0.00185f
+C8 vdd c 0.06153f
+C9 a_53_78# pn 0
+C10 out c 0.04016f
+C11 p vdd 0.08157f
+C12 p gnd 0.00226f
+C13 pn c 0.43891f
+C14 a_53_26# gnd 0
+C15 p out 0.05462f
+C16 a_53_26# out 0
+C17 p a_53_78# 0.07301f
+C18 vdd out 0.0556f
+.ends
+

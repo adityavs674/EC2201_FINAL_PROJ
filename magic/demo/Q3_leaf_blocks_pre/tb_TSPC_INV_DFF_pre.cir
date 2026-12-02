@@ -1,0 +1,20 @@
+* Q3 Pre-Layout Functional & Delay Testbench: TSPC_INV_DFF
+.include ../../../TSMC_180nm.txt
+.include TSPC_INV_DFF_pre.spice
+
+vvdd vdd 0 1.8
+Xut d clk qn vdd 0 TSPC_INV_DFF
+Xld qn ld_o vdd 0 LOAD_INV
+vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.48n 1.0n)
+vd d 0 PWL(0 0 1.0n 0 1.02n 1.8 2.0n 1.8 2.02n 0)
+
+.control
+tran 1p 3.0n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran tphl TRIG v(clk) VAL=0.9 RISE=2 TARG v(qn) VAL=0.9 FALL=1 TD=1.4n
+meas tran tplh TRIG v(clk) VAL=0.9 RISE=3 TARG v(qn) VAL=0.9 RISE=1 TD=2.4n
+meas tran qd0 FIND v(qn) AT=0.9n
+meas tran qd1 FIND v(qn) AT=1.9n
+meas tran qd0b FIND v(qn) AT=2.9n
+.endc
+.end

@@ -1,0 +1,31 @@
+* Q9 Post-Layout Critical Path Delay in Full Chip Context (A=1111, B=0000, C0: 0->1)
+.include ../../../TSMC_180nm.txt
+.include top_cla_tspc_pex.spice
+
+.param TCLK=600p
+vvdd vdd 0 1.8
+Xtop a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in clk
++ s0_q s1_q s2_q s3_q cout_q s0_load s1_load s2_load s3_load cout_load vdd 0 top_cla_tspc
+vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 20p 20p {0.5*TCLK - 20p} {TCLK})
+va3 a3_in 0 DC 1.8
+va2 a2_in 0 DC 1.8
+va1 a1_in 0 DC 1.8
+va0 a0_in 0 DC 1.8
+vb3 b3_in 0 DC 0
+vb2 b2_in 0 DC 0
+vb1 b1_in 0 DC 0
+vb0 b0_in 0 DC 0
+vc0 c0_in 0 PWL(0 0 {0.7*TCLK} 0 {0.7*TCLK+20p} 1.8 {1.7*TCLK} 1.8 {1.7*TCLK+20p} 0)
+
+.control
+tran 1p 2.5n
+setcs curplottitle="AdityaVikramSingh2026122003"
+let td1 = 0.85n
+meas tran tp_top_c0_s0_lh TRIG v("Xtop.Xcla/c0n") VAL=0.9 FALL=1 TD=$&td1 TARG v("Xtop.xFF_S0/d")   VAL=0.9 RISE=1 TD=$&td1
+meas tran tp_top_c0_s1_lh TRIG v("Xtop.Xcla/c0n") VAL=0.9 FALL=1 TD=$&td1 TARG v("Xtop.xFF_S1/d")   VAL=0.9 RISE=1 TD=$&td1
+meas tran tp_top_c0_s2_lh TRIG v("Xtop.Xcla/c0n") VAL=0.9 FALL=1 TD=$&td1 TARG v("Xtop.xFF_S2/d")   VAL=0.9 RISE=1 TD=$&td1
+meas tran tp_top_c0_s3_lh TRIG v("Xtop.Xcla/c0n") VAL=0.9 FALL=1 TD=$&td1 TARG v("Xtop.xFF_S3/d")   VAL=0.9 RISE=1 TD=$&td1
+meas tran tp_top_c0_co_hl TRIG v("Xtop.Xcla/c0n") VAL=0.9 FALL=1 TD=$&td1 TARG v("Xtop.xFF_Cout/d") VAL=0.9 FALL=1 TD=$&td1
+meas tran tclk_top_c0_s3  TRIG v(clk) VAL=0.9 RISE=2 TARG v("Xtop.xFF_S3/d") VAL=0.9 RISE=1 TD=$&td1
+.endc
+.end

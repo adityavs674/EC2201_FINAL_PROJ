@@ -1,0 +1,19 @@
+* Q4 TSPC_INV_DFF Clock-to-Q Timing (PEX)
+.include ../../../TSMC_180nm.txt
+.include tspc_inv_dff_pex.spice
+.include load_inv_pex.spice
+
+vvdd vdd 0 1.8
+Xff d clk qn vdd 0 TSPC_INV_DFF
+Xld qn ld_o vdd 0 LOAD_INV
+vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.48n 1.0n)
+vd d 0 PWL(0 0 1.0n 0 1.02n 1.8 2.0n 1.8 2.02n 0)
+
+.control
+tran 1p 3.0n
+setcs curplottitle="AdityaVikramSingh2026122003"
+meas tran tpcq_hl TRIG v(clk) VAL=0.9 RISE=2 TARG v(qn) VAL=0.9 FALL=1 TD=1.4n
+meas tran tpcq_lh TRIG v(clk) VAL=0.9 RISE=3 TARG v(qn) VAL=0.9 RISE=1 TD=2.4n
+echo "DFF_TPCQ_PEX: tpcq_hl=$&tpcq_hl tpcq_lh=$&tpcq_lh"
+.endc
+.end

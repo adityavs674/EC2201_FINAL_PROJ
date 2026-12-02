@@ -1,0 +1,29 @@
+INV
+.include TSMC_180nm.txt
+.param LAMBDA=0.09u
+.param width_N=0.9u
+.param width_P={1.8*width_N}
+
+vdd vdd 0 1.8
+
+.subckt INV a out vdd gnd mult=1
+mp1 out a vdd vdd CMOSP W={mult*width_P} L={2*LAMBDA}
++ AS={5*mult*width_P*LAMBDA} PS={10*LAMBDA+2*mult*width_P} AD={5*mult*width_P*LAMBDA} PD={10*LAMBDA+2*mult*width_P}
+mn1 out a gnd gnd CMOSN W={mult*width_N} L={2*LAMBDA}
++ AS={5*mult*width_N*LAMBDA} PS={10*LAMBDA+2*mult*width_N} AD={5*mult*width_N*LAMBDA} PD={10*LAMBDA+2*mult*width_N}
+.ends INV
+
+x1 a out vdd 0 INV
+
+va a 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+
+.control
+tran 2p 4n
+meas tran tphl TRIG v(a) VAL=0.9 RISE=1 TD=0.5n TARG v(out) VAL=0.9 FALL=1 TD=0.5n
+meas tran tplh TRIG v(a) VAL=0.9 FALL=1 TD=1.5n TARG v(out) VAL=0.9 RISE=1 TD=1.5n
+let tpd = (tplh + tphl) / 2
+print tplh tphl tpd
+set curplottitle="AdityaVikramSingh2026122003"
+plot v(a) v(out)+2
+.endc
+.end

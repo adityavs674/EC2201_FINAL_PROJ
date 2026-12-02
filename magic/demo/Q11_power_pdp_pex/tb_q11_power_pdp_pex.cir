@@ -1,0 +1,48 @@
+* Q11 Post-Layout Average Power & PDP at 1.800 GHz and Verified fmax (1.866 GHz)
+.include ../../../TSMC_180nm.txt
+.include top_cla_tspc_pex.spice
+
+.param TCLK=555.56p
+vvdd vdd 0 1.8
+Xtop a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in clk
++ s0_q s1_q s2_q s3_q cout_q s0_load s1_load s2_load s3_load cout_load vdd 0 top_cla_tspc
+
+.param TSW = {0.30 * TCLK}
+Bout_val out_val 0 V = (v(s0_q)>0.9 ? 1 : 0) + (v(s1_q)>0.9 ? 2 : 0) + (v(s2_q)>0.9 ? 4 : 0) + (v(s3_q)>0.9 ? 8 : 0) + (v(cout_q)>0.9 ? 16 : 0)
+Bmeta meta_err 0 V = (abs(v(s0_q)-0.9)<0.55 ? 1 : 0) + (abs(v(s1_q)-0.9)<0.55 ? 1 : 0) + (abs(v(s2_q)-0.9)<0.55 ? 1 : 0) + (abs(v(s3_q)-0.9)<0.55 ? 1 : 0) + (abs(v(cout_q)-0.9)<0.55 ? 1 : 0)
+
+vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 20p 20p {0.5*TCLK - 20p} {TCLK})
+va3 a3_in 0 PWL(0 1.8 {4.5*TCLK+TSW} 1.8 {4.5*TCLK+TSW+20p} 0 {8.5*TCLK+TSW} 0 {8.5*TCLK+TSW+20p} 1.8 {10.5*TCLK+TSW} 1.8 {10.5*TCLK+TSW+20p} 0 {11.5*TCLK+TSW} 0 {11.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+va2 a2_in 0 PWL(0 1.8 {4.5*TCLK+TSW} 1.8 {4.5*TCLK+TSW+20p} 0 {7.5*TCLK+TSW} 0 {7.5*TCLK+TSW+20p} 1.8 {8.5*TCLK+TSW} 1.8 {8.5*TCLK+TSW+20p} 0 {10.5*TCLK+TSW} 0 {10.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+va1 a1_in 0 PWL(0 1.8 {4.5*TCLK+TSW} 1.8 {4.5*TCLK+TSW+20p} 0 {7.5*TCLK+TSW} 0 {7.5*TCLK+TSW+20p} 1.8 {11.5*TCLK+TSW} 1.8 {11.5*TCLK+TSW+20p} 0 {12.5*TCLK+TSW} 0 {12.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+va0 a0_in 0 PWL(0 1.8 {4.5*TCLK+TSW} 1.8 {4.5*TCLK+TSW+20p} 0 {5.5*TCLK+TSW} 0 {5.5*TCLK+TSW+20p} 1.8 {6.5*TCLK+TSW} 1.8 {6.5*TCLK+TSW+20p} 0 {7.5*TCLK+TSW} 0 {7.5*TCLK+TSW+20p} 1.8 {8.5*TCLK+TSW} 1.8 {8.5*TCLK+TSW+20p} 0 {11.5*TCLK+TSW} 0 {11.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+vb3 b3_in 0 PWL(0 0 {4.5*TCLK+TSW} 0 {4.5*TCLK+TSW+20p} 1.8 {7.5*TCLK+TSW} 1.8 {7.5*TCLK+TSW+20p} 0 {10.5*TCLK+TSW} 0 {10.5*TCLK+TSW+20p} 1.8 {11.5*TCLK+TSW} 1.8 {11.5*TCLK+TSW+20p} 0 {12.5*TCLK+TSW} 0 {12.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+vb2 b2_in 0 PWL(0 0 {4.5*TCLK+TSW} 0 {4.5*TCLK+TSW+20p} 1.8 {7.5*TCLK+TSW} 1.8 {7.5*TCLK+TSW+20p} 0 {8.5*TCLK+TSW} 0 {8.5*TCLK+TSW+20p} 1.8 {10.5*TCLK+TSW} 1.8 {10.5*TCLK+TSW+20p} 0 {11.5*TCLK+TSW} 0 {11.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+vb1 b1_in 0 PWL(0 0 {4.5*TCLK+TSW} 0 {4.5*TCLK+TSW+20p} 1.8 {7.5*TCLK+TSW} 1.8 {7.5*TCLK+TSW+20p} 0 {10.5*TCLK+TSW} 0 {10.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+vb0 b0_in 0 PWL(0 0 {0.5*TCLK+TSW} 0 {0.5*TCLK+TSW+20p} 1.8 {1.5*TCLK+TSW} 1.8 {1.5*TCLK+TSW+20p} 0 {4.5*TCLK+TSW} 0 {4.5*TCLK+TSW+20p} 1.8 {7.5*TCLK+TSW} 1.8 {7.5*TCLK+TSW+20p} 0 {8.5*TCLK+TSW} 0 {8.5*TCLK+TSW+20p} 1.8 {11.5*TCLK+TSW} 1.8 {11.5*TCLK+TSW+20p} 0 {12.5*TCLK+TSW} 0 {12.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+vc0 c0_in 0 PWL(0 0 {2.5*TCLK+TSW} 0 {2.5*TCLK+TSW+20p} 1.8 {3.5*TCLK+TSW} 1.8 {3.5*TCLK+TSW+20p} 0 {7.5*TCLK+TSW} 0 {7.5*TCLK+TSW+20p} 1.8 {9.5*TCLK+TSW} 1.8 {9.5*TCLK+TSW+20p} 0 {10.5*TCLK+TSW} 0 {10.5*TCLK+TSW+20p} 1.8 {11.5*TCLK+TSW} 1.8 {11.5*TCLK+TSW+20p} 0 {12.5*TCLK+TSW} 0 {12.5*TCLK+TSW+20p} 1.8 {13.5*TCLK+TSW} 1.8 {13.5*TCLK+TSW+20p} 0)
+
+
+.control
+foreach per_ps 555.56 536
+  let per = $per_ps * 1e-12
+  let tsw = 0.30 * per
+  alterparam TCLK = $&per
+  alterparam TSW  = $&tsw
+  reset
+  let t1 = 1.5 * per
+  let t2 = 14.5 * per
+  let tstop = 15.0 * per
+  tran 1p $&tstop
+setcs curplottitle="AdityaVikramSingh2026122003"
+  meas tran q_vdd INTEG i(vvdd) FROM=$&t1 TO=$&t2
+  let dt = t2 - t1
+  let p_avg = -1.8 * q_vdd / dt
+  let pdp_co = p_avg * 393.28e-12
+  let pdp_c0 = p_avg * 361.75e-12
+  let fghz = 1e-9 / per
+  echo "POWER per_ps=$per_ps fghz=$&fghz p_avg=$&p_avg q_vdd=$&q_vdd dt=$&dt pdp_b0_co=$&pdp_co pdp_c0_s3=$&pdp_c0"
+  destroy all
+end
+.endc
+.end

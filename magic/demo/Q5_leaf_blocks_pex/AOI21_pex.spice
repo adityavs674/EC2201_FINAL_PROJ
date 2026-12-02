@@ -1,0 +1,49 @@
+* NGSPICE file created from AOI21.ext - technology: scmos
+
+
+
+.subckt AOI21 a b c out vdd gnd
+M1000 a_18_26# a gnd Gnd CMOSN w=1.8u l=0.18u
++  ad=0.648p pd=2.52u as=1.62p ps=5.4u
+M1001 out c gnd Gnd CMOSN w=1.8u l=0.18u
++  ad=1.458p pd=5.22u as=1.62p ps=5.4u
+M1002 vdd a a_6_78# vdd CMOSP w=3.24u l=0.18u
++  ad=1.1664p pd=3.96u as=2.916p ps=8.28u
+M1003 out b a_18_26# Gnd CMOSN w=1.8u l=0.18u
++  ad=0.81p pd=2.7u as=0.648p ps=2.52u
+M1004 out c a_6_78# vdd CMOSP w=3.24u l=0.18u
++  ad=1.6038p pd=4.23u as=2.916p ps=8.28u
+M1005 a_40_26# b out Gnd CMOSN w=1.8u l=0.18u
++  ad=0.648p pd=2.52u as=0.81p ps=2.7u
+M1006 a_6_78# c out vdd CMOSP w=3.24u l=0.18u
++  ad=2.3328p pd=7.92u as=1.6038p ps=4.23u
+M1007 a_6_78# b vdd vdd CMOSP w=3.24u l=0.18u
++  ad=1.458p pd=4.14u as=1.1664p ps=3.96u
+M1008 vdd b a_6_78# vdd CMOSP w=3.24u l=0.18u
++  ad=1.1664p pd=3.96u as=1.458p ps=4.14u
+M1009 gnd a a_40_26# Gnd CMOSN w=1.8u l=0.18u
++  ad=1.62p pd=5.4u as=0.648p ps=2.52u
+M1010 a_6_78# a vdd vdd CMOSP w=3.24u l=0.18u
++  ad=2.916p pd=8.28u as=1.1664p ps=3.96u
+C0 a_40_26# out 0
+C1 vdd b 0.09568f
+C2 b out 0.0731f
+C3 vdd c 0.07799f
+C4 c out 0.03562f
+C5 a_6_78# b 0.10994f
+C6 a_40_26# gnd 0
+C7 vdd a 0.08506f
+C8 a out 0.00978f
+C9 a_6_78# c 0.01137f
+C10 a_18_26# out 0
+C11 vdd out 0.02342f
+C12 gnd c 0.1278f
+C13 a_6_78# a 0.02762f
+C14 vdd a_6_78# 0.48713f
+C15 gnd a 0.26461f
+C16 a_6_78# out 0.01608f
+C17 gnd a_18_26# 0
+C18 a b 0.01407f
+C19 gnd out 0.03385f
+.ends
+
